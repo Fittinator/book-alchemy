@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Add author · Book Alchemy{% endblock %}
+{% block content %}
+<section class="form-page"><p class="eyebrow">THE PEOPLE BEHIND THE PAGES</p><h1>Add an author</h1><p>Start with the storyteller. Their books come next.</p>
+<form class="panel form-stack" method="post" action="{{ url_for('add_author') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Author name <input id="name" name="name" required maxlength="200" value="{{ values.get('name', '') }}" autocomplete="name"></label>
+  <label for="birthdate">Birth date <input id="birthdate" name="birthdate" type="date" required value="{{ values.get('birthdate', '') }}"></label>
+  <label for="date_of_death">Date of death <small>Optional</small><input id="date_of_death" name="date_of_death" type="date" value="{{ values.get('date_of_death', '') }}"></label>
+  <button type="submit">Add author</button><a href="{{ url_for('add_book') }}">Ready to add a book? →</a>
+</form></section>
+{% endblock %}

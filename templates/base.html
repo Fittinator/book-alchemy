@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Book Alchemy{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='library.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">B/A</span> Book Alchemy</a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('home') }}">Library</a>
+      <a href="{{ url_for('add_author') }}">Add author</a>
+      <a class="button" href="{{ url_for('add_book') }}">+ Add book</a>
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="notice {{ category }}" role="status">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>A place for every story. <span>Book covers via <a href="https://openlibrary.org/">Open Library</a>.</span></footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Add book · Book Alchemy{% endblock %}
+{% block content %}
+<section class="form-page"><p class="eyebrow">GIVE A STORY A HOME</p><h1>Add a book</h1><p>Save its details and find it on your shelf.</p>
+{% if not authors %}<div class="notice">Every book needs an author. <a href="{{ url_for('add_author') }}">Add an author first →</a></div>{% endif %}
+<form class="panel form-stack" action="{{ url_for('add_book') }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="title">Book title <input id="title" name="title" required maxlength="300" value="{{ values.get('title', '') }}"></label>
+  <label for="isbn">ISBN <small>10 or 13 digits; hyphens are welcome</small><input id="isbn" name="isbn" required maxlength="24" value="{{ values.get('isbn', '') }}"></label>
+  <label for="publication_year">Publication year <input id="publication_year" name="publication_year" type="number" min="1" required value="{{ values.get('publication_year', '') }}"></label>
+  <label for="author_id">Author <select id="author_id" name="author_id" required><option value="">Choose an author</option>{% for author in authors %}<option value="{{ author.id }}" {% if values.get('author_id', '')|string == author.id|string %}selected{% endif %}>{{ author.name }}</option>{% endfor %}</select></label>
+  <label for="rating">Your rating <small>Optional, from 1 to 10</small><input id="rating" name="rating" type="number" min="1" max="10" value="{{ values.get('rating', '') }}"></label>
+  <button type="submit" {% if not authors %}disabled{% endif %}>Add book</button>
+</form></section>
+{% endblock %}

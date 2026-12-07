@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }} · Book Alchemy{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('home') }}">← Back to library</a>
+<section class="detail panel"><img class="detail-cover" src="{{ book.cover_url }}" data-fallback="{{ url_for('static', filename='cover-placeholder.svg') }}" alt="Cover of {{ book.title }}" width="240" height="360">
+<div><p class="eyebrow">ON YOUR SHELF</p><h1>{{ book.title }}</h1><p>by <a href="{{ url_for('author_detail', author_id=book.author.id) }}">{{ book.author.name }}</a></p>
+<dl><dt>Publication year</dt><dd>{{ book.publication_year }}</dd><dt>ISBN</dt><dd>{{ book.isbn }}</dd><dt>Your rating</dt><dd>{{ book.rating ~ '/10' if book.rating else 'Not rated yet' }}</dd></dl>
+<form class="rating-form" method="post" action="{{ url_for('rate_book', book_id=book.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="rating">Rate this book (1–10)<input id="rating" name="rating" type="number" min="1" max="10" value="{{ book.rating or '' }}"></label><button>Save rating</button><small>Leave blank to remove a rating.</small></form>
+<form action="{{ url_for('delete_book', book_id=book.id) }}" method="post" data-confirm="Delete this book?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button danger">Delete book</button></form>
+</div></section>
+{% endblock %}

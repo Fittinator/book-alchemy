@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">YOUR PERSONAL COLLECTION</p><h1>A little shelf.<br>A world of stories.</h1><p class="intro">Keep the books you love, discover their authors, and make room for your next chapter.</p></div>
+  <div class="collection-count"><strong>{{ total_books }}</strong><span>books on your shelf</span></div>
+</section>
+<section aria-label="Find and sort books">
+  <form class="toolbar" method="get" action="{{ url_for('home') }}">
+    <div class="search-field"><label for="search">Find a book</label><input id="search" name="search" type="search" value="{{ search }}" placeholder="Search by title…"></div>
+    <div><label for="sort">Sort by</label><select id="sort" name="sort"><option value="title" {% if sort == 'title' %}selected{% endif %}>Book title</option><option value="author" {% if sort == 'author' %}selected{% endif %}>Author name</option></select></div>
+    <button type="submit">Search</button>{% if search %}<a href="{{ url_for('home', sort=sort) }}">Clear search</a>{% endif %}
+  </form>
+</section>
+<div class="section-heading"><h2>Your library</h2><span>{{ books|length }} {% if search %}matching{% endif %} books</span></div>
+<section class="book-grid" aria-label="Books">
+{% for book in books %}
+  <article class="book-card">
+    <a class="cover" href="{{ url_for('book_detail', book_id=book.id) }}"><img src="{{ book.cover_url }}" data-fallback="{{ url_for('static', filename='cover-placeholder.svg') }}" alt="Cover of {{ book.title }}" loading="lazy" width="180" height="270"></a>
+    <div class="book-info"><p class="book-year">{{ book.publication_year }} <span>{{ book.rating ~ '/10' if book.rating else 'Not rated' }}</span></p>
+      <h3><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a></h3>
+      <a class="author-link" href="{{ url_for('author_detail', author_id=book.author.id) }}">{{ book.author.name }}</a>
+      <div class="card-actions"><a href="{{ url_for('book_detail', book_id=book.id) }}">View details →</a><form method="post" action="{{ url_for('delete_book', book_id=book.id) }}" data-confirm="Delete this book from your library?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button danger" type="submit">Delete book</button></form></div>
+    </div>
+  </article>
+{% else %}
+  <div class="empty-state"><h3>{{ 'No books match your search.' if search else 'Your next chapter starts here.' }}</h3><p>{{ 'Try another word or clear your search.' if search else 'Add an author, then add your first book.' }}</p><a class="button" href="{{ url_for('home') if search else url_for('add_author') }}">{{ 'Show all books' if search else 'Add your first author' }}</a></div>
+{% endfor %}
+</section>
+<section class="authors-section"><div class="section-heading"><h2>The people behind the pages</h2><span>{{ authors|length }} authors</span></div>
+  <div class="author-list">{% for author in authors %}<article><a href="{{ url_for('author_detail', author_id=author.id) }}">{{ author.name }}</a><form action="{{ url_for('delete_author', author_id=author.id) }}" method="post" data-confirm="Delete this author and ALL their books?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button danger">Delete author</button></form></article>{% else %}<p>No authors yet. <a href="{{ url_for('add_author') }}">Add one</a>.</p>{% endfor %}</div>
+</section>
+{% endblock %}

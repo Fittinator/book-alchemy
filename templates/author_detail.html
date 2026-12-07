@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ author.name }} · Book Alchemy{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('home') }}">← Back to library</a>
+<section class="panel author-detail"><p class="eyebrow">AUTHOR PROFILE</p><h1>{{ author.name }}</h1>
+<dl><dt>Born</dt><dd>{{ author.birth_date }}</dd><dt>Died</dt><dd>{{ author.date_of_death or '—' }}</dd></dl>
+<h2>Books in your library</h2><ul class="detail-list">{% for book in author.books|sort(attribute='title') %}<li><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a><span>{{ book.publication_year }}</span></li>{% else %}<li>No books added yet.</li>{% endfor %}</ul>
+<form method="post" action="{{ url_for('delete_author', author_id=author.id) }}" data-confirm="Delete this author and ALL their books?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button danger">Delete author and all their books</button></form></section>
+{% endblock %}
